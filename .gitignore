@@ -1,0 +1,33 @@
+# Kredensial & Variabel Lingkungan
+.env
+*.env
+!config/contoh.env
+
+# Dataset Besar & Hasil Antara
+*.csv
+!data/sample/*.csv
+*.parquet
+*.pkl
+*.model
+*.h5
+
+# Lingkungan Virtual & Cache Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Jupyter Notebook & Apache Spark
+.ipynb_checkpoints/
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Sistem Operasi & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
