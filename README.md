@@ -8,9 +8,10 @@ Proyek ini membangun *pipeline* pemrosesan data berskala besar (*end-to-end*) un
 ## 2. Anggota Kelompok 3
 | No | Nama Lengkap | NIM | Akun GitHub | Peran Utama |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Hanifah Hasanah | 123140082 | `@HANIFAHHASANAH-123140082` | Ingesti Data & Arsitektur Pipeline |
-| 2 | Fanisa Aulia Safitri | *(isi NIM)* | `@applepi121` | Pemrosesan Teks, Pemodelan PySpark & Integrasi MongoDB |
-| 3 | *(Nama Anggota 3)* | *(isi NIM)* | `@username` | Evaluasi Kinerja & Visualisasi Tableau |
+| 1 | Hanifah Hasanah | 123140082 | `@HANIFAHHASANAH-123140082` | Koordinator Kelompok |
+| 2 | Mega Zayyani | 123140180 | `@username` | Data Engineer |
+| 3 | Fanisa Aulia Safitri | 123140121 | `@Applepi121` | Analisis dan Model |
+| 4 | Afrilia Dwi Amnesti | 123140079 | username | Visualisasi dan Kinerja |
 
 ## 3. Arsitektur Sistem & Struktur Repositori
 Diagram arsitektur sistem tersimpan pada `docs/arsitektur_pipeline.png`.
