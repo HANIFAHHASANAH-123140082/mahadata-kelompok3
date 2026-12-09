@@ -11,11 +11,42 @@ Tugas Besar Mata Kuliah **Mahadata (IF25-40402)** — Program Studi Teknik Infor
 | 4 | Afrilia Dwi Amnesti | 123140079 | `@AfriliaDwiAmnesti` | Visualisasi dan Kinerja |
 
 ## 2. Ringkasan Proyek
-Proyek ini membangun *pipeline* pemrosesan data berskala besar (*end-to-end*) untuk menganalisis ±1,19 juta ulasan pengguna aplikasi Tokopedia (2019–2024). Pemrosesan terdistribusi, rekayasa fitur (TF-IDF), dan klasifikasi sentimen dijalankan menggunakan **Apache Spark (PySpark)**, hasil agregasi dan prediksi disimpan pada basis data NoSQL **MongoDB Atlas**, dan visualisasi interaktif disajikan melalui **Tableau**.
- 
-## 3. Latar belakang dan pertanyaan analitik
+**Apa yang dikerjakan.** Proyek ini membangun satu pipeline data *end-to-end* untuk menganalisis 1.192.500 ulasan aplikasi Tokopedia di Google Play (Agustus 2019 – September 2024). Alurnya: data masuk (ingesti), disimpan, diproses dengan Spark, dianalisis dan dimodelkan dengan machine learning, lalu ditampilkan sebagai dasbor dan rekomendasi keputusan.
 
-Ulasan pengguna di Google Play adalah sumber umpan balik yang besar, tetapi sulit dibaca satu per satu. Proyek ini menjawab tiga pertanyaan:
+**Masalah yang dijawab.** Ulasan terlalu banyak untuk dibaca satu per satu, sehingga tim produk dan layanan sulit tahu *kapan* keluhan naik, *keluhan apa* yang paling meningkat, dan *ulasan mana* yang perlu ditangani lebih dulu.
+
+**Cara kerjanya.**
+1. **Ingesti:** CSV dibaca secara batch oleh Spark, lalu dibersihkan. Teks kosong dan teks sangat pendek dibuang. Teks ganda dibuang untuk data eksplorasi dan data model, sedangkan analisis tren tetap memakai seluruh ulasan sah.
+2. **Penyimpanan:** data olahan disimpan sebagai Parquet yang dipartisi per tahun. Hasil agregat dan sampel ulasan disimpan di MongoDB Atlas.
+3. **Pemrosesan:** Spark DataFrame untuk tren bulanan dan tema keluhan, serta RDD untuk memperlihatkan *lazy evaluation* dan *shuffle*.
+4. **Pemodelan:** Spark MLlib (TF-IDF + Logistic Regression, dengan Naive Bayes sebagai pembanding) untuk mengenali ulasan negatif.
+5. **Kinerja paralel:** percobaan jumlah partisi dan ukuran data pada 2 core.
+6. **Basis keputusan:** dasbor dan rekomendasi yang terhubung langsung ke temuan.
+
+**Temuan utama.**
+- Porsi ulasan negatif naik dari 7,9–12,2% (2019–2021) menjadi sekitar 40% (2023–2024). Sebagian besar kenaikan terjadi karena jumlah ulasan turun tajam, jadi porsi harus dibaca bersama jumlah ulasan. November 2022 adalah pengecualian: kenaikannya nyata pada jumlah (4.421 ulasan negatif, porsi 50,1%).
+- Tiga tema keluhan yang paling meningkat: Barang & penjual, Pengiriman & kurir, serta Promo & voucher.
+- Model terbaik mencapai macro-F1 0,8777 pada data uji (ambang 0,35). Model bekerja baik pada ulasan panjang (recall negatif 88,2%) tetapi lemah pada ulasan 1–3 kata (31,2%), sehingga dipakai sebagai **alat triase, bukan penentu**.
+- Penambahan partisi tidak mempercepat proses pada 2 core (speedup 0,78–1,08). Penyebab yang diduga: beban kerja singkat, biaya shuffle, dan hukum Amdahl.
+
+**Rekomendasi.** Prioritaskan penelaahan tiga tema di atas, pakai aturan peringatan dini (waspada dan lonjakan), gunakan model hanya untuk triase, dan periksa rilis aplikasi sekitar November 2022.
+
+**Kesesuaian dengan persyaratan teknis tugas.**
+
+| Persyaratan | Yang dilakukan |
+|---|---|
+| Ingesti | Batch dari CSV, dengan alasan pemilihan |
+| Penyimpanan | Parquet dipartisi per tahun dan MongoDB Atlas, dengan justifikasi model dokumen dan CAP |
+| Pemrosesan | Spark DataFrame, plus RDD, lazy evaluation, dan shuffle |
+| Analitik/ML | Pipeline MLlib dengan pembagian latih/validasi/uji, metrik macro-F1, precision, recall, dan analisis kesalahan |
+| Kinerja paralel | Percobaan jumlah partisi (dengan dan tanpa cache) dan ukuran data (10%, 50%, 100%), dengan analisis penyebab |
+| Etika dan privasi | Anonimisasi, telaah UU PDP, dan potensi bias |
+| Basis keputusan | Dasbor dan rekomendasi keputusan |
+| Repositori | README ini, versi lingkungan, dan riwayat commit seluruh anggota |
+
+**Keterbatasan penting.** HDFS tidak dipakai (lingkungan satu mesin Colab), model dilatih pada sampel 20% data, kamus tema belum divalidasi manual, dan percobaan paralel hanya pada 2 core sehingga menunjukkan kecenderungan, bukan bukti kuat.
+
+## 3. Pertanyaan analitik dan pengguna hasil
 
 1. Kapan dan seberapa besar porsi ulasan negatif (bintang 1–2) berubah?
 2. Tema keluhan apa yang paling meningkat?
@@ -28,7 +59,20 @@ Ulasan pengguna di Google Play adalah sumber umpan balik yang besar, tetapi suli
 - Sumber: *E-Commerce Ratings and Reviews in Bahasa Indonesia* (Kaggle), ulasan Google Play 24 Agustus 2019 – 18 September 2024. Bahtiar, Dewa, & Luthfi (2023). https://doi.org/10.51519/journalisi.v5i3.539
 - Tautan dataset: https://www.kaggle.com/datasets/satyaahb/ecommerce-ratings-and-reviews-in-bahasa-indonesia | Lisensi: Unknown
 - Ukuran: 1.192.500 baris, 11 kolom, 428,5 MB. Data riil, tanpa pembesaran atau data sintetis.
-  
+
+**Alur data.**
+
+| Tahap | Jumlah baris |
+|---|---|
+| Data mentah | 1.192.500 |
+| Data valid, dipakai untuk tren bulanan (2 baris dibuang: teks, waktu, atau rating tidak valid) | 1.192.498 |
+| Setelah teks ≤ 3 karakter atau tanpa huruf dibuang (69.487 dibuang) | 1.123.011 |
+| Setelah teks ganda dibuang, data eksplorasi tiga kelas (464.865 dibuang) | 658.146 |
+| Data biner (negatif vs positif), satu baris per teks unik | 627.291 (negatif 23,2%) |
+| Sampel 20% untuk model | 125.902 (latih 100.644, uji 25.258) |
+
+Untuk memilih ambang, data latih dibagi lagi menjadi 75.595 data latih dan 25.049 data validasi. Sekitar 42,7% ulasan memiliki teks yang persis sama dengan ulasan lain.
+
 ## 5. Arsitektur pipeline
 
 ```mermaid
@@ -41,6 +85,7 @@ flowchart LR
   E --> F
   F --> G["Dasbor dan<br/>rekomendasi keputusan"]
 ```
+
 | Komponen | Pilihan | Alasan |
 |---|---|---|
 | Ingesti | Batch dari CSV | Data adalah arsip yang sudah lengkap, tidak ada aliran data waktu nyata |
@@ -49,7 +94,7 @@ flowchart LR
 | Pemrosesan | Spark DataFrame dan RDD | Pembersihan, agregasi, dan demonstrasi lazy evaluation dan shuffle |
 | Pemodelan | Spark MLlib | Pipeline TF-IDF + Logistic Regression, pembanding Naive Bayes |
 
-HDFS tidak dipakai karena lingkungan hanya satu mesin Colab tanpa klaster HDFS.
+MongoDB berisi dua koleksi: `tren_bulanan` (62 dokumen, satu per bulan) dan `ulasan_negatif_sampel` (2.000 dokumen dengan larik `tema`). HDFS tidak dipakai karena lingkungan hanya satu mesin Colab tanpa klaster HDFS.
 
 ## 6. Lingkungan dan versi
 
@@ -60,7 +105,7 @@ Google Colab (CPU, 2 core) · Python 3.13 · PySpark 4.2.1 (Spark 4.2.1) · Java
 1. Unduh dataset dari Kaggle dan simpan di Google Drive pada path
    `MyDrive/TUBES BIGDATA KELOMPOK 3/dataset/raw_review_googleplay.csv`.
 2. Buka `notebooks/Final.ipynb` di Google Colab (runtime CPU biasa).
-3. Siapkan MongoDB: buat cluster Atlas M0 gratis, buat user database, izinkan akses IP (`0.0.0.0/0` agar Colab bisa terhubung), lalu simpan string koneksi sebagai **Colab Secret** bernama `MONGODB_URI` dengan *Notebook access* aktif. **Jangan menulis string koneksi di notebook atau repositori.**
+3. Siapkan MongoDB: buat cluster Atlas M0 gratis, buat user database, izinkan akses IP (`0.0.0.0/0` agar Colab bisa terhubung), lalu simpan string koneksi sebagai **Colab Secret** bernama `MONGODB_URI` dengan *Notebook access* aktif. 
 4. Jalankan sel berurutan dari Sel 1 sampai Sel 26. Sel 1 memasang Java dan PySpark 4.2.1, Sel 2 meminta izin akses Drive.
 5. Hasil olahan, tabel, dan gambar tersimpan di `MyDrive/mahadata_kelompok3/`.
 
@@ -108,7 +153,9 @@ Tidak ada percepatan berarti dari penambahan partisi. Penyebab yang diduga: hany
 
 ## 9. Dasbor dan rekomendasi
 
-Dasbor: [link]
+![Dasbor ringkas](gambar/dasbor_k1_k2.png)
+
+Dasbor interaktif: [link]
 
 1. **Prioritas perbaikan:** Barang & penjual, Pengiriman & kurir, serta Promo & voucher, lalu konfirmasi dengan membaca sampel ulasan.
 2. **Peringatan dini:** aturan waspada (porsi ≥ 25%) dan lonjakan (naik ≥ 10 poin dari rata-rata tiga bulan sebelumnya, minimal 1.000 ulasan). Tampilkan jumlah ulasan berdampingan dengan porsi.
@@ -120,15 +167,17 @@ Dasbor: [link]
 - Kolom `userName` (99,83% berisi "Pengguna Google") dan `userImage` tidak dipakai di data olahan.
 - URL, email, dan nomor telepon dihapus dengan regex. Contoh ulasan dipotong dan kata kasar disensor. Koleksi MongoDB tidak berisi nama pengguna.
 - Prinsip minimisasi data, pembatasan tujuan (akademik), dan tidak ada upaya identifikasi ulang, sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.
+- Data mentah dan berkas Parquet tidak diunggah ke repositori. String koneksi MongoDB disimpan sebagai Colab Secret, bukan di kode.
 - Bias: label diturunkan dari rating sehingga sebagian tidak sejalan dengan isi teks; kinerja model rendah pada ulasan pendek.
 
 ## 11. Keterbatasan
 
 - Kelas netral (bintang 3) tidak dimodelkan; kamus tema belum divalidasi manual.
 - Model dilatih pada sampel 20% (125.902 teks) dari 627.291 teks unik.
-- Jumlah ulasan 2022–2024 jauh lebih sedikit dibanding 2020–2021 sehingga perbandingan antarperiode perlu hati-hati.
+- Data 2019 (mulai 24 Agustus) dan 2024 (sampai 18 September) hanya sebagian tahun. Jumlah ulasan 2022–2024 juga jauh lebih sedikit dibanding 2020–2021, sehingga perbandingan antarperiode perlu hati-hati.
 - Percobaan paralel hanya pada 2 core, 3 ulangan: menunjukkan kecenderungan, bukan bukti kuat.
 - Keterangan versi aplikasi kosong pada sekitar 19% baris di periode Jun–Des 2022.
+- HDFS tidak dipakai; penyimpanan memakai Parquet di Google Drive dan MongoDB Atlas.
 
 ## 12. Pernyataan penggunaan AI
 Dalam proyek ini, kelompok menggunakan alat bantu generative AI (Claude) pada dua bagian. Pertama, penulisan dan perbaikan kode (PySpark, MLlib, dan MongoDB) di notebook. Kedua, bantuan menganalisis dan menafsirkan hasil, termasuk memeriksa kesesuaian angka di teks dengan output kode serta menyusun draf teks laporan. Semua kode dijalankan sendiri oleh kelompok di Google Colab, dan seluruh angka diambil dari hasil run tersebut. Keputusan analisis, pemilihan topik dan data, serta isi akhir laporan ditetapkan oleh kelompok.
