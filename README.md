@@ -155,8 +155,6 @@ Tidak ada percepatan berarti dari penambahan partisi. Penyebab yang diduga: hany
 
 ![Dasbor ringkas](gambar/dasbor_k1_k2.png)
 
-Dasbor interaktif: [link]
-
 1. **Prioritas perbaikan:** Barang & penjual, Pengiriman & kurir, serta Promo & voucher, lalu konfirmasi dengan membaca sampel ulasan.
 2. **Peringatan dini:** aturan waspada (porsi ≥ 25%) dan lonjakan (naik ≥ 10 poin dari rata-rata tiga bulan sebelumnya, minimal 1.000 ulasan). Tampilkan jumlah ulasan berdampingan dengan porsi.
 3. **Penggunaan model:** alat triase; ulasan pendek perlu tinjauan manual.
