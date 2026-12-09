@@ -9,8 +9,7 @@ Proyek ini membangun *pipeline* pemrosesan data berskala besar (*end-to-end*) un
 | No | Nama Lengkap | NIM | Akun GitHub | Peran Utama |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | Hanifah Hasanah | 123140082 | `@HANIFAHHASANAH-123140082` | Koordinator Kelompok |
-| 2 | Mega Zayyani | 123140180 | `@01-123140180-MegaZayyani
-` | Data Engineer |
+| 2 | Mega Zayyani | 123140180 | `@01-123140180-MegaZayyani` | Data Engineer |
 | 3 | Fanisa Aulia Safitri | 123140121 | `@Applepi121` | Analisis dan Model |
 | 4 | Afrilia Dwi Amnesti | 123140079 | username | Visualisasi dan Kinerja |
 
