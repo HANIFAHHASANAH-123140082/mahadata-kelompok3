@@ -11,7 +11,7 @@ Proyek ini membangun *pipeline* pemrosesan data berskala besar (*end-to-end*) un
 | 1 | Hanifah Hasanah | 123140082 | `@HANIFAHHASANAH-123140082` | Koordinator Kelompok |
 | 2 | Mega Zayyani | 123140180 | `@01-123140180-MegaZayyani` | Data Engineer |
 | 3 | Fanisa Aulia Safitri | 123140121 | `@Applepi121` | Analisis dan Model |
-| 4 | Afrilia Dwi Amnesti | 123140079 | username | Visualisasi dan Kinerja |
+| 4 | Afrilia Dwi Amnesti | 123140079 | `@AfriliaDwiAmnesti` | Visualisasi dan Kinerja |
 
 ## 3. Arsitektur Sistem & Struktur Repositori
 Diagram arsitektur sistem tersimpan pada `docs/arsitektur_pipeline.png`.
